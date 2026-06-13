@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLC Engineer Pre-Employment Assessment</title>
+<style>
+  :root{
+    --navy:#0b2a3c;
+    --steel:#1f4a5e;
+    --teal:#1f8a8c;
+    --amber:#e0a526;
+    --paper:#eef3f4;
+    --ink:#16242b;
+    --line:#c7d3d6;
+    --good:#1f7a4d;
+    --bad:#b3402a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Tahoma, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px;}
+  header.bar{
+    background:var(--navy);
+    color:#fff;
+    padding:18px 16px;
+    border-bottom:4px solid var(--amber);
+  }
+  header.bar .wrap{padding:0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  header.bar h1{font-size:1.15rem;margin:0;letter-spacing:.5px;}
+  header.bar .tag{font-size:.75rem;color:#9fc1cb;text-transform:uppercase;letter-spacing:1px;}
+  .panel{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:24px;
+    margin-top:20px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  .meta-row{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:.85rem;color:var(--steel);margin-bottom:14px;flex-wrap:wrap;gap:8px;
+  }
+  .timer{
+    font-family:'Consolas','Courier New',monospace;
+    font-size:1.05rem;font-weight:bold;
+    background:var(--navy);color:#fff;padding:4px 12px;border-radius:4px;
+  }
+  .timer.low{background:var(--bad);}
+  .progress-track{
+    height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px;
+  }
+  .progress-fill{height:100%;background:var(--teal);transition:width .3s ease;}
+  .qnum{
+    display:inline-block;font-size:.75rem;font-weight:bold;color:var(--teal);
+    letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;
+  }
+  .qtext{font-size:1.08rem;margin:0 0 18px;font-weight:600;color:var(--navy);}
+  .choices{display:flex;flex-direction:column;gap:10px;}
+  .choice{
+    display:flex;align-items:flex-start;gap:12px;
+    border:1px solid var(--line);border-radius:5px;padding:12px 14px;
+    cursor:pointer;transition:border-color .15s, background .15s;
+  }
+  .choice:hover{border-color:var(--teal);background:#f4fbfb;}
+  .choice.selected{border-color:var(--teal);background:#e6f5f5;}
+  .choice.locked{cursor:default;}
+  .choice.correct{border-color:var(--good);background:#eaf7ef;}
+  .choice.incorrect{border-color:var(--bad);background:#fbeeec;}
+  .badge{
+    flex:0 0 28px;height:28px;border-radius:4px;background:var(--steel);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:.85rem;
+  }
+  .choice.selected .badge{background:var(--teal);}
+  .choice.correct .badge{background:var(--good);}
+  .choice.incorrect .badge{background:var(--bad);}
+  .nav-row{display:flex;justify-content:space-between;margin-top:24px;gap:10px;}
+  button{
+    font-family:inherit;font-size:.95rem;font-weight:600;
+    border:none;border-radius:5px;padding:11px 22px;cursor:pointer;
+    transition:opacity .15s, background .15s;
+  }
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:hover:not(:disabled){background:#176f70;}
+  .btn-ghost{background:transparent;color:var(--steel);border:1px solid var(--line);}
+  .btn-ghost:hover:not(:disabled){background:#f0f4f5;}
+  .btn-amber{background:var(--amber);color:var(--navy);}
+  .btn-amber:hover:not(:disabled){background:#c8910f;}
+
+  /* Start screen */
+  .start-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 22px;}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:12px 14px;}
+  .stat .label{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--steel);}
+  .stat .value{font-size:1.2rem;font-weight:bold;color:var(--navy);}
+  ul.topics{columns:2;gap:0 24px;font-size:.88rem;padding-left:18px;margin:0;}
+  ul.topics li{margin-bottom:4px;}
+
+  /* Results */
+  .score-hero{
+    text-align:center;padding:28px 0 8px;
+  }
+  .score-hero .big{font-size:3rem;font-weight:800;color:var(--navy);line-height:1;}
+  .score-hero .pct{font-size:1.2rem;color:var(--steel);margin-top:4px;}
+  .status-pill{
+    display:inline-block;margin-top:14px;padding:6px 18px;border-radius:20px;
+    font-weight:bold;font-size:.9rem;letter-spacing:1px;text-transform:uppercase;
+  }
+  .status-pill.pass{background:#eaf7ef;color:var(--good);border:1px solid var(--good);}
+  .status-pill.fail{background:#fbeeec;color:var(--bad);border:1px solid var(--bad);}
+
+  .review-item{border:1px solid var(--line);border-radius:5px;padding:14px;margin-top:12px;}
+  .review-item .rq{font-weight:600;color:var(--navy);margin-bottom:8px;font-size:.95rem;}
+  .review-item .ans-line{font-size:.88rem;margin:3px 0;}
+  .review-item .ans-line.correct{color:var(--good);}
+  .review-item .ans-line.incorrect{color:var(--bad);}
+  .review-item .topic{font-size:.72rem;color:var(--steel);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+
+  .hidden{display:none !important;}
+  .footer-note{font-size:.78rem;color:var(--steel);text-align:center;margin-top:24px;}
+  @media (max-width:480px){
+    ul.topics{columns:1;}
+    .start-grid{grid-template-columns:1fr;}
+    .score-hero .big{font-size:2.3rem;}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <div>
+      <h1>PLC Engineer Pre-Employment Assessment</h1>
+      <div class="tag">Wastewater &amp; Sewage Treatment Plant Automation</div>
+    </div>
+    <div class="tag" id="headerTimer"></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- START SCREEN -->
+  <div class="panel" id="startScreen">
+    <p style="margin-top:0;color:var(--steel)">This assessment evaluates intermediate-to-advanced knowledge of PLC, SCADA, instrumentation, and process automation as applied to wastewater and sewage treatment plant operations.</p>
+
+    <div class="start-grid">
+      <div class="stat"><div class="label">Questions</div><div class="value">20</div></div>
+      <div class="stat"><div class="label">Time Limit</div><div class="value">30:00</div></div>
+      <div class="stat"><div class="label">Passing Score</div><div class="value">80%</div></div>
+      <div class="stat"><div class="label">Format</div><div class="value">Multiple Choice</div></div>
+    </div>
+
+    <p style="font-size:.9rem;color:var(--steel);margin-bottom:6px"><strong>Topics covered:</strong></p>
+    <ul class="topics">
+      <li>PLC Fundamentals</li>
+      <li>Digital I/O</li>
+      <li>Analog Signals (4-20mA, 0-10V)</li>
+      <li>SCADA Systems</li>
+      <li>HMI Operations</li>
+      <li>Motor Control</li>
+      <li>VFD Integration</li>
+      <li>Level Measurement</li>
+      <li>Flow Measurement</li>
+      <li>Instrumentation</li>
+      <li>Wastewater Treatment Process</li>
+      <li>Sewage Treatment Process</li>
+      <li>Alarm Management</li>
+      <li>Modbus TCP / RTU</li>
+      <li>EtherNet/IP</li>
+      <li>Troubleshooting</li>
+      <li>Electrical Safety</li>
+      <li>Pump Control Logic</li>
+      <li>Process Automation</li>
+    </ul>
+
+    <p style="font-size:.85rem;color:var(--steel);margin-top:16px;">Questions and answer choices are randomized on every attempt. Correct answers are revealed only after submission. Unlimited retakes are allowed.</p>
+
+    <div class="nav-row" style="justify-content:flex-end">
+      <button class="btn-primary" onclick="startExam()">Start Assessment</button>
+    </div>
+  </div>
+
+  <!-- EXAM SCREEN -->
+  <div class="panel hidden" id="examScreen">
+    <div class="meta-row">
+      <span id="qProgressText">Question 1 of 20</span>
+      <span class="timer" id="timerDisplay">30:00</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+
+    <div class="qnum" id="qTopic">Topic</div>
+    <p class="qtext" id="qText">Question text</p>
+    <div class="choices" id="choicesContainer"></div>
+
+    <div class="nav-row">
+      <button class="btn-ghost" id="prevBtn" onclick="goPrev()">Previous</button>
+      <button class="btn-primary" id="nextBtn" onclick="goNext()">Next</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="panel hidden" id="resultsScreen">
+    <div class="score-hero">
+      <div class="big" id="scoreFraction">0/20</div>
+      <div class="pct" id="scorePercent">0%</div>
+      <div class="status-pill" id="statusPill">FAIL</div>
+    </div>
+
+    <div class="nav-row" style="justify-content:center;margin-top:20px">
+      <button class="btn-amber" onclick="retakeExam()">Retake Exam</button>
+    </div>
+
+    <h3 style="margin-top:28px;color:var(--navy);font-size:1rem;border-bottom:2px solid var(--line);padding-bottom:8px;">Question Review</h3>
+    <div id="reviewContainer"></div>
+
+    <div class="nav-row" style="justify-content:center;margin-top:20px">
+      <button class="btn-amber" onclick="retakeExam()">Retake Exam</button>
+    </div>
+  </div>
+
+  <div class="footer-note">Exam resets automatically after each attempt &middot; Question order and answer positions are randomized every attempt.</div>
+</div>
+
+<script>
+const QUESTION_BANK = [
+  {topic:"Pump Control Logic", text:"A lift station uses two duty pumps and one standby pump. The lead pump starts at 70% wet well level and stops at 30%. What is the main purpose of the standby pump?", choices:["Reduce power factor","Increase communication speed","Provide redundancy during failure","Calibrate the level transmitter"], correct:2},
+  {topic:"Modbus RTU", text:"A flowmeter communicates to a PLC through Modbus RTU. Which communication parameter mismatch would most likely prevent successful communication?", choices:["Screen brightness","Baud rate","PLC scan time","HMI language"], correct:1},
+  {topic:"Analog Signals", text:"An analog level transmitter outputs 4-20mA. If the wire breaks, what value is commonly observed by the PLC?", choices:["Around 0mA","Around 12mA","Around 20mA","Around 16mA"], correct:0},
+  {topic:"Troubleshooting", text:"A SCADA screen indicates that a pump is running, but field inspection confirms the pump is stopped. What should be checked first?", choices:["Weather forecast","PLC tag mapping and feedback signal","Operator shift schedule","Network printer status"], correct:1},
+  {topic:"Wastewater Treatment Process", text:"In a wastewater treatment plant, what is the primary purpose of dissolved oxygen control in an aeration basin?", choices:["Increase sludge volume","Reduce pump speed","Support biological treatment","Improve Ethernet communication"], correct:2},
+  {topic:"Analog Signals", text:"A wet well level transmitter sends 12mA to a PLC analog input configured for 4-20mA. What level percentage is the PLC receiving?", choices:["25%","50%","75%","100%"], correct:1},
+  {topic:"VFD Integration", text:"A VFD-driven pump is set to ramp from 0 to 60Hz over 10 seconds. What is the main reason for using a ramp-up time instead of starting instantly at full speed?", choices:["To reduce mechanical and electrical stress during startup","To increase the pump's maximum flow capacity","To bypass the motor overload relay","To eliminate the need for a check valve"], correct:0},
+  {topic:"Flow Measurement", text:"A magnetic flow meter installed on a sewage transfer line reads zero flow even though the pump is confirmed running and the line is pressurized. What is the most likely cause?", choices:["The meter's electrodes are coated with grease or debris","The PLC's analog output module failed","The HMI trend resolution is too low","The pump VFD frequency is too high"], correct:0},
+  {topic:"Digital I/O", text:"A PLC digital input is wired using a 'sourcing' (PNP) sensor. What does this mean about the signal at the input terminal?", choices:["The sensor supplies 0V (negative) to the input when active","The sensor supplies positive voltage to the input when active","The input requires AC power only","The sensor output is always 4-20mA"], correct:1},
+  {topic:"SCADA Systems", text:"A SCADA historian is used in a treatment plant primarily to:", choices:["Replace the need for a PLC","Store time-stamped process data for trending and reporting","Provide motor starter control logic","Act as the primary network switch"], correct:1},
+  {topic:"HMI Operations", text:"An operator wants to silence an active alarm on the HMI without correcting the underlying issue. This action is best described as:", choices:["Alarm reset","Alarm acknowledgment","Alarm deletion","Alarm calibration"], correct:1},
+  {topic:"Level Measurement", text:"An ultrasonic level sensor mounted above a wet well is giving erratic readings during heavy foaming on the water surface. What is the most likely cause?", choices:["The PLC analog card is overheating","Foam is interfering with the sensor's echo return", "The 24VDC power supply is undersized","The Modbus address is incorrect"], correct:1},
+  {topic:"Instrumentation", text:"A pressure transmitter is calibrated for a range of 0-100 PSI corresponding to a 4-20mA output. At what current output would the transmitter be reading 25 PSI?", choices:["6mA","8mA","10mA","12mA"], correct:1},
+  {topic:"Sewage Treatment Process", text:"In a sewage treatment plant, what is the primary purpose of the clarifier (sedimentation tank)?", choices:["Disinfect the effluent with chlorine","Allow suspended solids to settle out of the water","Increase dissolved oxygen levels","Measure influent flow rate"], correct:1},
+  {topic:"Alarm Management", text:"A high-high level alarm on a wet well is configured to automatically trip a motor and call a third pump online. This type of alarm action is best described as:", choices:["Informational alarm only","Interlock with automatic corrective action","Cosmetic HMI indication","Scheduled maintenance reminder"], correct:1},
+  {topic:"Modbus TCP", text:"A PLC acting as a Modbus TCP master cannot establish a connection to a remote flow analyzer. The IP address and subnet appear correct. What should be checked next?", choices:["The PLC's program scan time","Whether port 502 is open and not blocked by a firewall","The HMI screen resolution","The analyzer's display contrast setting"], correct:1},
+  {topic:"EtherNet/IP", text:"In an EtherNet/IP network connecting a PLC to a VFD, what is the role of the 'Originator' device?", choices:["It only stores historical data","It initiates and establishes the connection for I/O data exchange","It provides physical grounding for the network","It converts EtherNet/IP to 4-20mA signals"], correct:1},
+  {topic:"Electrical Safety", text:"Before performing maintenance on a motor control center (MCC) bucket, what is the correct first step per standard lockout/tagout procedure?", choices:["Notify the SCADA operator only", "De-energize, then verify zero energy state with a tested meter before applying lockout","Apply the lockout device immediately without testing","Place the VFD in local mode"], correct:1},
+  {topic:"Motor Control", text:"A 3-phase motor is wired to a magnetic starter with a thermal overload relay. The overload trips repeatedly during normal operation. What is the most likely cause?", choices:["The overload setting is too low for the motor's actual running current","The PLC scan time is too fast","The HMI tag is mapped incorrectly","The VFD carrier frequency is too high"], correct:0},
+  {topic:"Process Automation", text:"A chemical dosing pump for sodium hypochlorite is set to operate in 'flow-paced' mode. This means the dosing rate is automatically adjusted based on:", choices:["The time of day only","The measured process flow rate","The HMI screen the operator has open","The PLC's CPU temperature"], correct:1},
+  {topic:"PLC Fundamentals", text:"In a PLC ladder logic program, what does a normally closed (NC) contact instruction do when its associated bit is TRUE (1)?", choices:["Allows logic continuity (passes power)","Blocks logic continuity (does not pass power)","Forces the output to energize regardless of other conditions","Resets the PLC's scan cycle"], correct:1},
+  {topic:"PLC Fundamentals", text:"What is the primary function of a PLC's scan cycle?", choices:["Read inputs, execute logic, update outputs, repeat","Format the HMI display only","Send emails to maintenance staff","Charge the backup battery"], correct:0},
+  {topic:"PLC Fundamentals", text:"A maintenance technician needs to add a new analog input card to an existing PLC rack. What must be verified before installation to avoid exceeding system limits?", choices:["The HMI screen color scheme","Available backplane power budget and I/O addressing","The plant's internet bandwidth","The operator's login password"], correct:1},
+  {topic:"Digital I/O", text:"A digital output module is rated for 24VDC at 0.5A per point. A technician wires a solenoid valve that draws 1.2A directly to one output point. What is the most likely result?", choices:["The output point may be damaged from exceeding its rated current","The PLC will automatically reduce the solenoid's voltage","The scan time will increase proportionally","Nothing, PLC outputs have unlimited current capacity"], correct:0},
+  {topic:"Digital I/O", text:"A float switch used for high-level alarm is wired as a normally closed contact to a PLC digital input. If the wire to the float switch is cut, what will the PLC see?", choices:["The input state corresponding to a closed switch (no alarm)","The input state corresponding to an open switch (alarm condition)","No change, the PLC ignores broken wires","The analog equivalent of 12mA"], correct:1},
+  {topic:"Analog Signals", text:"Why is 4-20mA preferred over 0-10V for long cable runs to field instruments in a treatment plant?", choices:["Current signals are immune to voltage drop over distance and easier to detect wire faults","0-10V signals travel faster through cables","4-20mA requires no power supply at the transmitter","Voltage signals cannot be wired to PLCs"], correct:0},
+  {topic:"Analog Signals", text:"A PLC analog input card is configured for 0-10V, but the field transmitter outputs 4-20mA. What is the most likely consequence if connected directly without conversion?", choices:["The PLC will read an inaccurate or out-of-range value","The transmitter will automatically reconfigure itself","The PLC will convert the signal in software with no issue","The HMI will display the correct value regardless"], correct:0},
+  {topic:"SCADA Systems", text:"What is the primary purpose of a SCADA system's redundant communication network in a treatment plant?", choices:["To allow operators to play media files","To maintain monitoring and control if one communication path fails","To reduce the number of required PLCs","To eliminate the need for HMI screens"], correct:1},
+  {topic:"SCADA Systems", text:"A SCADA client workstation can no longer poll data from a remote PLC, but other workstations on the network can. What is the most likely cause?", choices:["The PLC's firmware version","A network connectivity or configuration issue specific to that workstation","The treatment process has stopped","The wet well level is too high"], correct:1},
+  {topic:"HMI Operations", text:"On an HMI, what is the main purpose of a 'faceplate' for a pump or valve?", choices:["To display historical weather data","To provide a standardized control and status interface for that device","To configure the PLC's IP address","To act as a network firewall"], correct:1},
+  {topic:"HMI Operations", text:"An HMI screen shows a motor in 'HAND' mode. What does this typically indicate?", choices:["The motor is being controlled manually at the local control panel, bypassing PLC automatic control","The motor is running under full PLC automatic sequencing","The motor has failed and is locked out","The motor is in a scheduled maintenance state controlled by SCADA"], correct:0},
+  {topic:"Motor Control", text:"A motor starter uses a Hand-Off-Auto (HOA) selector switch. When the switch is in 'AUTO', who or what controls the motor?", choices:["The local push-button station only","The PLC, based on programmed logic","The HMI screen saver","The motor's internal thermal switch only"], correct:1},
+  {topic:"Motor Control", text:"What is the main purpose of a soft starter on a large sewage pump motor?", choices:["To reduce inrush current and mechanical stress during startup","To increase the motor's horsepower rating","To convert AC power to DC for the PLC","To eliminate the need for an overload relay"], correct:0},
+  {topic:"VFD Integration", text:"A VFD controlling a raw sewage pump is receiving a 4-20mA speed reference from the PLC, but the pump runs at a fixed speed regardless of the signal. What should be checked first?", choices:["The VFD's parameter settings for the analog input speed reference source","The color of the HMI trend line","The PLC's program password","The wet well's physical depth"], correct:0},
+  {topic:"VFD Integration", text:"What does the term 'fault reset' mean for a VFD that has tripped on an overcurrent condition?", choices:["The VFD permanently disables that output","Clearing the fault condition so the drive can be restarted, after addressing the root cause","Increasing the VFD's maximum frequency limit","Switching the VFD to manual bypass permanently"], correct:1},
+  {topic:"Level Measurement", text:"A hydrostatic pressure (submersible) level transmitter is used in a wet well. What environmental factor can cause inaccurate readings if not properly compensated?", choices:["Changes in liquid density or specific gravity","The color of the wet well walls","The PLC's program scan time","The HMI's screen resolution"], correct:0},
+  {topic:"Level Measurement", text:"A radar level transmitter on a sludge holding tank reads a constant, unchanging value even though the tank level is visibly changing. What is the most likely issue?", choices:["The sensor or its signal output is stuck/failed","The PLC has too much free memory","The radar frequency is too high for any liquid","The tank is too small for radar technology"], correct:0},
+  {topic:"Flow Measurement", text:"An open-channel flow measurement system uses an ultrasonic sensor over a weir or flume. What does this system primarily measure to calculate flow rate?", choices:["The temperature of the water","The level (head) of water over the weir/flume, converted to flow using a known equation","The electrical conductivity of the water","The pump's motor current"], correct:1},
+  {topic:"Flow Measurement", text:"A Coriolis flow meter is commonly used in chemical dosing systems because it can directly measure:", choices:["Only the color of the fluid","Mass flow rate and density","Wireless signal strength","PLC scan time"], correct:1},
+  {topic:"Instrumentation", text:"A pH analyzer in an aeration basin reads 7.0 constantly even after chemical dosing changes are made. What is the most likely cause?", choices:["The aeration basin volume increased","A fouled, drifted, or failed pH probe that needs cleaning/calibration","The PLC's analog card has too many spare points","The VFD frequency is set too high"], correct:1},
+  {topic:"Instrumentation", text:"What is the main purpose of a 2-point calibration on an analog instrument such as a pressure or level transmitter?", choices:["To set the zero (low) and span (high) points so the output accurately represents the measured range","To increase the transmitter's communication speed","To change the transmitter's power supply voltage","To reset the PLC's CPU"], correct:0},
+  {topic:"Wastewater Treatment Process", text:"What is the primary purpose of the primary clarifier in a wastewater treatment process?", choices:["To disinfect the final effluent","To remove settleable solids and floatables before biological treatment","To add dissolved oxygen for biological treatment","To measure influent flow only"], correct:1},
+  {topic:"Wastewater Treatment Process", text:"In an activated sludge process, what is 'return activated sludge' (RAS) used for?", choices:["Returning settled biomass from the clarifier back to the aeration basin to maintain microbial population","Discharging treated effluent to the receiving body of water","Cleaning the PLC enclosure","Calibrating the dissolved oxygen probe"], correct:0},
+  {topic:"Sewage Treatment Process", text:"What is the primary purpose of UV disinfection in a sewage treatment plant's final stage?", choices:["To increase the dissolved oxygen of the effluent","To inactivate pathogens/microorganisms before discharge","To remove grit and sand","To reduce the influent flow rate"], correct:1},
+  {topic:"Sewage Treatment Process", text:"In a sewage treatment plant, what is the primary purpose of a bar screen at the headworks?", choices:["To measure dissolved oxygen levels","To remove large debris and solids before they enter downstream equipment","To disinfect incoming sewage","To control the VFD speed of the influent pumps"], correct:1},
+  {topic:"Alarm Management", text:"What is the primary purpose of 'alarm priority' levels (e.g., critical, high, low) in a SCADA alarm management system?", choices:["To change the HMI background color randomly","To help operators distinguish urgency and respond to the most critical issues first","To determine which PLC brand is used","To set the PLC's IP address range"], correct:1},
+  {topic:"Alarm Management", text:"An operator notices the same alarm activating and clearing repeatedly within seconds ('alarm chattering'). What is a common solution to this issue?", choices:["Disable all alarms permanently","Add a time delay (debounce) or deadband to the alarm condition","Increase the PLC's CPU clock speed","Change the HMI screen resolution"], correct:1},
+  {topic:"Modbus TCP", text:"In a Modbus TCP network, what is the typical role of a 'register map' or 'point list' document provided by an instrument vendor?", choices:["It defines which Modbus registers correspond to specific data values (e.g., flow rate, status)","It sets the physical IP address of the PLC automatically","It controls the VFD's acceleration ramp","It replaces the need for an Ethernet switch"], correct:0},
+  {topic:"Modbus RTU", text:"In a Modbus RTU network with multiple devices on the same RS-485 bus, what must be unique for each device?", choices:["The device's slave/unit address","The cable color","The device's physical mounting height","The ambient temperature rating"], correct:0},
+  {topic:"EtherNet/IP", text:"What is the main advantage of using EtherNet/IP over older serial protocols (like Modbus RTU) for connecting field devices to a PLC?", choices:["Higher data throughput, easier diagnostics, and standard Ethernet infrastructure","It eliminates the need for any wiring","It works without electrical power","It is immune to all network failures"], correct:0},
+  {topic:"Troubleshooting", text:"A wet well level reading on the HMI suddenly jumps from a normal 50% to 0% instantly, with no corresponding physical change in the well. What is the most likely cause?", choices:["A sudden, real drop in wastewater level","A sensor fault, broken wire, or loss of signal (input out of range)","The pumps are running too efficiently","The PLC program was just updated successfully"], correct:1},
+  {topic:"Troubleshooting", text:"During troubleshooting, a technician finds that a PLC output is energized in the program (logic shows TRUE) but the connected field device (e.g., a pump contactor) is not activating. What should be checked next?", choices:["The PLC's processor model number","Wiring continuity, output module fuse/status, and field device power supply","The HMI's font size","The SCADA historian's database size"], correct:1},
+  {topic:"Electrical Safety", text:"What is the purpose of an arc flash hazard label on an electrical panel?", choices:["To indicate the panel's color for branding","To warn personnel of potential arc flash energy and required PPE before opening the panel","To show the panel manufacturer's warranty information","To indicate the panel is Wi-Fi enabled"], correct:1},
+  {topic:"Electrical Safety", text:"Why should a technician avoid working alone on energized 480V equipment in a treatment plant, even if authorized?", choices:["It is faster to work alone","In case of an electrical incident, a second person can shut off power and call for help","Energized equipment requires two signatures on paperwork only","It has no safety relevance"], correct:1},
+  {topic:"Pump Control Logic", text:"In a duplex lift station with alternating pump control, what is the main purpose of pump alternation logic?", choices:["To distribute run time evenly between pumps and reduce uneven wear","To increase the wet well's storage capacity","To bypass the level transmitter","To reduce the number of PLC inputs needed"], correct:0},
+  {topic:"Pump Control Logic", text:"A PLC program includes a 'pump seal failure' digital input from a moisture sensor inside the pump housing. What is the appropriate automatic action when this input activates?", choices:["Increase the pump speed to clear the moisture","Ignore the signal until the next scheduled maintenance","Generate an alarm and, depending on design, stop the pump to prevent motor damage","Switch the HMI to a screensaver"], correct:2},
+  {topic:"Process Automation", text:"What is the primary benefit of implementing a PID (Proportional-Integral-Derivative) control loop for chemical dosing based on flow rate, compared to manual dosing?", choices:["It eliminates the need for any chemical at all","It automatically adjusts the dosing rate to maintain a target setpoint as conditions change","It permanently fixes the dosing rate regardless of flow","It removes the need for any instrumentation"], correct:1},
+  {topic:"Process Automation", text:"In an automated sequence for filling and draining a chemical day tank, what is the purpose of a high-level interlock that stops the fill pump?", choices:["To increase the tank's volume","To prevent tank overflow by stopping the inflow once a safe maximum level is reached","To start the drain pump automatically with no other conditions","To reset the PLC's communication ports"], correct:1},
+
+  {topic:"PLC Fundamentals", text:"A redundant PLC system uses a primary and standby CPU with synchronized memory. During a primary CPU failure, what determines whether the switchover to the standby CPU is 'seamless' (bumpless)?", choices:["Whether the standby CPU's program, I/O states, and data tables were kept synchronized in real time before failover","Whether the HMI was restarted recently","The brand of Ethernet cable used","The ambient temperature of the control panel"], correct:0},
+  {topic:"PLC Fundamentals", text:"A technician notices the PLC's 'I/O Force' status is active on several digital outputs during normal operation. What is the primary risk of leaving forces active after troubleshooting is complete?", choices:["The PLC will run faster than normal","Forced values override actual logic results, which can cause equipment to run or stay off regardless of real process conditions or safety logic","The HMI will automatically log out all users","The PLC will switch to a backup program permanently"], correct:1},
+  {topic:"Digital I/O", text:"A high-speed counter (HSC) input on a PLC is used to track pulses from a paddlewheel flow sensor. If the PLC's HSC frequency rating is exceeded by the sensor's pulse output at high flow, what is the likely result?", choices:["The PLC will automatically slow down the process","Missed pulses, resulting in an under-reported flow total or rate","The analog output will increase proportionally","The sensor will switch to 4-20mA automatically"], correct:1},
+  {topic:"Digital I/O", text:"An interposing relay is placed between a PLC digital output and a 120VAC solenoid valve coil. What is the primary reason for using this relay?", choices:["To isolate the PLC's low-voltage output circuit from the higher-voltage/current field device and protect the PLC card","To increase the PLC's scan time","To convert the digital signal into Modbus RTU","To eliminate the need for fusing"], correct:0},
+  {topic:"Analog Signals", text:"A 4-20mA loop-powered transmitter is installed with a 24VDC power supply, a 250-ohm resistor for signal conversion, and 500 meters of 18 AWG wire. The PLC analog input reads a value lower than expected at high current (near 20mA), but correct at low current (near 4mA). What is the most likely cause?", choices:["Excessive voltage drop across the wire resistance at higher loop current, causing insufficient voltage at the transmitter","The PLC's analog card is configured for 0-10V","The transmitter has the wrong calibration range","The resistor value is too low to cause any issue"], correct:0},
+  {topic:"Analog Signals", text:"A PLC analog input card supports HART communication overlaid on a 4-20mA signal. What additional information can typically be retrieved via HART that is not available from the 4-20mA signal alone?", choices:["A second independent process variable, diagnostics, and device configuration data","A higher current range up to 100mA","The PLC's CPU temperature","The HMI's screen resolution"], correct:0},
+  {topic:"SCADA Systems", text:"A SCADA system uses OPC UA to communicate between the PLC network and a plant-wide historian/reporting server. What is a key advantage of OPC UA over older OPC Classic (DA) for this application?", choices:["OPC UA requires no network connection at all","OPC UA provides built-in security (encryption/authentication) and platform-independent communication, unlike OPC Classic which relies on DCOM","OPC UA only works with one specific PLC brand","OPC UA eliminates the need for tag naming conventions"], correct:1},
+  {topic:"SCADA Systems", text:"During a SCADA failover test, the primary SCADA server is taken offline and the redundant server takes over. Operators notice a brief gap in historical trend data during the transition. What does this indicate about the historian configuration?", choices:["The redundant historian was not properly synchronized or buffering data during the failover window","The PLC stopped scanning during the test","The wet well level actually dropped to zero","The HMI graphics file is corrupted"], correct:0},
+  {topic:"HMI Operations", text:"An HMI screen for a chemical feed system shows a calculated 'dosing rate' value that does not match the actual pump stroke rate observed in the field, even though the flow signal appears correct. What should be investigated first?", choices:["The HMI's screen saver timeout setting","The scaling, units, or formula used in the PLC/HMI to calculate dosing rate from the flow and setpoint values","The color scheme of the alarm banner","The plant's Wi-Fi signal strength"], correct:1},
+  {topic:"HMI Operations", text:"A plant standardizes HMI graphics so that all running equipment is shown in green, stopped equipment in gray, and faulted equipment in flashing red. This practice is an example of:", choices:["ISA-101 style HMI design principles for consistency and reduced operator error","A requirement of the Modbus protocol","A PLC programming language standard","A SCADA network redundancy method"], correct:0},
+  {topic:"Motor Control", text:"A motor-operated valve (MOV) uses limit switches to indicate fully open and fully closed positions to the PLC. During operation, the PLC logic shows the valve as neither fully open nor fully closed for an extended period while the valve is actuating. What does this most likely indicate?", choices:["A wiring fault on both limit switches simultaneously","The valve is in transit (mid-travel) between positions, which is normal during actuation, but should be monitored for excessive duration indicating a stall","The PLC has lost power","The HMI tag database needs to be rebuilt"], correct:1},
+  {topic:"Motor Control", text:"A motor's thermal overload relay is set based on the motor's nameplate full-load amps (FLA) and service factor. If a technician replaces the motor with one of a different horsepower rating but does not update the overload setting, what risk is introduced?", choices:["No risk, overload settings are universal","The overload may fail to protect the new motor from overcurrent, or may trip nuisance faults if mismatched to the new motor's FLA","The PLC will automatically detect and adjust the setting","The VFD will compensate for the mismatch"], correct:1},
+  {topic:"VFD Integration", text:"A VFD is configured with a minimum frequency of 30Hz to prevent a submersible pump from operating in a non-recommended low-flow region. The PLC sends a speed reference corresponding to 10Hz during a low-demand period. What will the VFD do?", choices:["Run the pump at 10Hz regardless of the configured minimum","Clamp the output to the configured minimum frequency of 30Hz (or stop, depending on configuration), not run below the set minimum","Shut down permanently and require a manual reset","Increase the PLC's analog output range automatically"], correct:1},
+  {topic:"VFD Integration", text:"A VFD is reporting a 'ground fault' trip on a submersible sewage pump. Besides a wiring or insulation issue in the motor cable, what is another common cause of nuisance ground fault trips on VFDs with long motor cables?", choices:["High-frequency leakage current to ground caused by cable capacitance, often mitigated with output reactors or shielded cable", "The PLC's analog input range being set incorrectly","The HMI trend buffer being full","The wet well level transmitter being out of calibration"], correct:0},
+  {topic:"VFD Integration", text:"A plant wants to reduce harmonic distortion on the incoming power supply caused by multiple VFDs. Which device is commonly installed to address this issue?", choices:["A line reactor or harmonic filter on the VFD input","An additional digital input card on the PLC","A second HMI screen","A higher capacity wet well level transmitter"], correct:0},
+  {topic:"Level Measurement", text:"A wet well uses two level transmitters for redundancy: a primary ultrasonic and a backup hydrostatic pressure transmitter. The PLC program is designed to compare both readings and generate a 'level sensor mismatch' alarm if they deviate beyond a set tolerance. What is the primary benefit of this design?", choices:["It reduces the cost of the level transmitters","It allows the PLC to detect a failed or drifting sensor before it causes improper pump operation","It eliminates the need for any level control logic","It increases the wet well's physical storage capacity"], correct:1},
+  {topic:"Level Measurement", text:"A bubbler-type (air-purge) level measurement system uses a small air compressor to maintain a constant air purge through a dip tube. If the air compressor fails or the line becomes blocked, what is the likely effect on the level reading?", choices:["The reading will become more accurate","The reading will freeze, drift, or become erratic because the purge pressure no longer corresponds correctly to liquid level","The PLC will automatically switch to a digital float backup","The transmitter will switch to a 0-10V output automatically"], correct:1},
+  {topic:"Flow Measurement", text:"A magnetic flow meter requires the pipe to remain full of liquid at all times for accurate measurement. In a gravity sewer line application where the pipe may not always be full, what type of flow measurement technology would be more appropriate?", choices:["A standard magnetic flow meter with no modification","An area-velocity sensor designed for partially-full pipe flow measurement","A Coriolis meter only","A 4-20mA pressure transmitter alone"], correct:1},
+  {topic:"Flow Measurement", text:"A plant's effluent flow totalizer value on the SCADA system does not match the value recorded on the local flow meter's physical display, even though both appear to be functioning. What is a likely cause to investigate?", choices:["A scaling/multiplier mismatch between the meter's pulse or analog output configuration and the PLC's totalizer calculation","The PLC's battery is low","The HMI screen needs to be restarted","The effluent pipe diameter changed automatically"], correct:0},
+  {topic:"Instrumentation", text:"A dissolved oxygen (DO) probe in an aeration basin uses a Luminescent Dissolved Oxygen (LDO) sensing method. Compared to older Clark-cell (membrane) type DO probes, what is a key operational advantage of LDO sensors?", choices:["LDO sensors require daily membrane replacement","LDO sensors generally require less frequent maintenance and do not consume oxygen during measurement, improving long-term stability","LDO sensors only work in fresh water, not wastewater","LDO sensors eliminate the need for any calibration ever"], correct:1},
+  {topic:"Instrumentation", text:"A suspended solids (TSS) analyzer using an optical (infrared scatter) sensor begins reading abnormally high values that do not match grab sample lab results. The sensor was recently relocated to a point with higher turbulence and air bubbles. What is the most likely cause?", choices:["Air bubbles interfering with the optical measurement, causing falsely elevated readings","The PLC's analog card failed completely","The lab equipment is incorrect","The sensor's communication protocol changed automatically"], correct:0},
+  {topic:"Wastewater Treatment Process", text:"In a plant using an SBR (Sequencing Batch Reactor) process, the PLC controls a timed sequence of fill, react (aerate), settle, decant, and idle phases in a single tank. What is the primary automation challenge compared to a continuous-flow activated sludge process?", choices:["SBRs require no automation at all","The PLC must coordinate multiple time- and level-based phase transitions and interlocks within the same tank, often with overlapping equipment control","SBRs only operate during daylight hours","SBRs eliminate the need for blowers"], correct:1},
+  {topic:"Wastewater Treatment Process", text:"A plant implements ammonia-based aeration control (ABAC), where blower output is automatically adjusted based on an online ammonia analyzer in the aeration basin, rather than a fixed dissolved oxygen setpoint. What is the primary operational benefit of this strategy?", choices:["It eliminates the need for blowers entirely","It can reduce energy consumption by optimizing aeration based on actual treatment performance (ammonia removal) rather than a conservative fixed DO setpoint","It guarantees the effluent will never contain ammonia","It removes the need for any PLC programming"], correct:1},
+  {topic:"Sewage Treatment Process", text:"A sewage treatment plant uses a rotary drum thickener to concentrate waste activated sludge before digestion. The PLC controls polymer dosing proportional to the sludge feed flow rate. If the polymer dosing pump's calibration drifts low over time without detection, what is a likely downstream effect?", choices:["Improved thickening performance","Poor solids capture, resulting in higher solids concentration in the filtrate/centrate returned to the plant","No effect on the process at all","The PLC will automatically increase the sludge feed flow"], correct:1},
+  {topic:"Sewage Treatment Process", text:"In an anaerobic digester, the PLC monitors digester gas flow, pressure, and temperature, and controls a gas-fired boiler loop to maintain mesophilic temperatures (around 35°C / 95°F). What is the primary risk of a control failure that allows digester temperature to drop significantly below setpoint?", choices:["Increased digester gas production with no downsides","Reduced biological activity of the anaerobic bacteria, leading to decreased volatile solids destruction and gas production","Automatic conversion to aerobic digestion","No impact, digesters operate independently of temperature"], correct:1},
+  {topic:"Alarm Management", text:"A plant's alarm management review finds that operators receive over 500 alarms per day, many of which are low-priority and not actionable. According to alarm management best practices (such as those based on ISA-18.2), what is the recommended approach to address this?", choices:["Disable the SCADA alarm system entirely","Rationalize the alarm system by reviewing each alarm's necessity, priority, and setpoints, removing or adjusting nuisance and duplicate alarms","Increase the number of alarms to ensure nothing is missed","Set all alarms to the highest priority level"], correct:1},
+  {topic:"Alarm Management", text:"A critical alarm (e.g., 'Effluent Pump Station Power Failure') is configured to send an automatic SMS/email notification to on-call staff. During a test, the notification is not received, but the SCADA alarm itself displays correctly on the HMI. What should be checked first?", choices:["The PLC's program logic for the pump itself","The alarm notification/dialer system's configuration, network connectivity, and contact list","The wet well's physical depth","The HMI's color scheme settings"], correct:1},
+  {topic:"Modbus TCP", text:"A PLC reads a 32-bit floating point value from a Modbus TCP device across two consecutive 16-bit registers. The value displayed on the HMI is wildly incorrect (e.g., an extremely large or small number) compared to the expected reading. What is the most likely cause?", choices:["The Modbus TCP cable is the wrong color","Incorrect byte/word order (endianness) configuration when combining the two registers into a 32-bit float","The PLC's IP address is set to DHCP","The device's Modbus port number is 502"], correct:1},
+  {topic:"Modbus TCP", text:"Multiple Modbus TCP devices on the same network segment are configured with the same IP address by mistake. What symptom would this most likely cause?", choices:["Improved network speed for all devices","Intermittent or failed communication, as only one device can reliably respond to that IP address at a time (IP address conflict)","No effect, Modbus TCP allows duplicate IP addresses by design","Automatic reassignment of IP addresses by the PLC"], correct:1},
+  {topic:"Modbus RTU", text:"A Modbus RTU network experiences intermittent communication errors that worsen as cable length increases and additional devices are added to the RS-485 bus. Termination resistors are installed only at one end of the bus. What is the most likely contributing factor?", choices:["Missing termination resistor at the far end of the bus, causing signal reflections on longer cable runs","The PLC's program is too large","The HMI's refresh rate is too fast","The Modbus function code is incorrect"], correct:0},
+  {topic:"Modbus RTU", text:"On a Modbus RTU network, a device's response time increases significantly when the PLC polls many registers in a single request compared to smaller requests. What Modbus characteristic explains why splitting large requests can sometimes improve overall reliability on slower RTU networks?", choices:["Modbus RTU has a maximum frame size and inherent serial transmission time per byte at the configured baud rate, so larger requests take proportionally longer and are more susceptible to timeout/errors","Modbus RTU automatically compresses data for large requests","Smaller requests use a completely different protocol","The PLC ignores large requests entirely with no error"], correct:0},
+  {topic:"EtherNet/IP", text:"A PLC communicates with a VFD over EtherNet/IP using an implicit (I/O) connection for real-time speed reference and status, alongside explicit messaging for parameter configuration. If the implicit connection times out repeatedly, what is a likely operational impact?", choices:["The VFD will permanently increase its speed","The VFD may fault or revert to a configured default/safe state because it stops receiving its periodic real-time I/O data","The explicit messaging connection will automatically become the speed reference","No impact, implicit connections are optional for VFD control"], correct:1},
+  {topic:"EtherNet/IP", text:"A plant network uses managed Ethernet switches with VLANs to separate the PLC/control network from the general office/business network. What is the primary security and reliability benefit of this segmentation?", choices:["It increases the PLC's processing speed","It reduces the risk of unrelated business network traffic, broadcast storms, or unauthorized access affecting the control network","It eliminates the need for IP addresses on PLCs","It allows the PLC to communicate using Modbus RTU automatically"], correct:1},
+  {topic:"Troubleshooting", text:"A pump fails to start when commanded by the PLC. The PLC output is confirmed energized (LED on, logic TRUE), and voltage is measured at the output terminal. However, no voltage is measured at the motor starter's coil terminals. What is the most likely location of the fault?", choices:["The PLC's CPU module","Wiring, a blown fuse, or an open interposing relay/terminal between the PLC output and the starter coil","The HMI screen","The wet well level transmitter"], correct:1},
+  {topic:"Troubleshooting", text:"After a lightning storm, several analog inputs on a PLC rack begin reading erratic, fluctuating values, while digital I/O on the same rack appears normal. What is a likely cause to investigate?", choices:["Surge/transient damage to the analog input card or its associated signal wiring/grounding, common with sensitive analog circuits","The PLC's program was deleted","The HMI's IP address changed","The digital I/O card failed instead"], correct:0},
+  {topic:"Troubleshooting", text:"A technician is troubleshooting a process where the PLC's calculated 'total daily flow' resets to zero unexpectedly each day at a consistent time, even though no manual reset occurs. What should be checked?", choices:["The PLC's program for an automatic daily reset rung (e.g., tied to a time-of-day comparison) that may be intentional or misconfigured","The color of the flow meter housing","The HMI's font size","The wet well's physical dimensions"], correct:0},
+  {topic:"Electrical Safety", text:"A control panel contains both 120VAC control circuits and 24VDC PLC I/O wiring in the same wireway without separation. From an electrical safety and signal integrity standpoint, what is the primary concern?", choices:["No concern, mixing voltage levels in the same wireway is standard and recommended practice","Risk of induced noise/interference on low-voltage signals and increased shock hazard risk when servicing low-voltage circuits if AC wiring insulation is damaged","It will automatically improve PLC scan time","It eliminates the need for a ground bus"], correct:1},
+  {topic:"Electrical Safety", text:"Before measuring voltage on a suspected energized circuit with a multimeter, what should a technician do to verify the meter itself is functioning correctly?", choices:["Skip verification, multimeters are always accurate","Test the meter on a known live source (or use a proving unit) before and after testing the suspect circuit, per safe work practices","Only use the meter's continuity function","Assume the meter is fine if it powers on"], correct:1},
+  {topic:"Pump Control Logic", text:"A lift station's PLC logic includes a 'lead pump selection' algorithm that considers each pump's accumulated run hours and selects the pump with the fewest hours to run next, while keeping the others in standby/lag roles. What is the primary purpose of this design?", choices:["To intentionally overwork one pump until failure","To balance wear and run hours across multiple pumps, supporting more even maintenance scheduling and extending overall equipment life","To reduce the number of level transmitters needed","To bypass all safety interlocks"], correct:1},
+  {topic:"Pump Control Logic", text:"A wet well pump control sequence includes a minimum 'off time' (anti-short-cycle timer) before a pump can restart after stopping. What is the primary purpose of this timer?", choices:["To intentionally delay alarm notifications","To prevent excessive motor starts in a short period, which can cause overheating and reduce motor/contactor life","To increase the wet well's storage capacity","To reset the VFD's fault history"], correct:1},
+  {topic:"Process Automation", text:"A plant implements a 'first-out' alarm/event logging feature in its PLC/SCADA system for a complex shutdown sequence involving multiple interlocks. What is the primary purpose of first-out logging?", choices:["To record only the very first alarm/event in a sequence, helping operators identify the root cause among a cascade of resulting alarms","To delete all but the most recent alarm","To increase the PLC's available memory","To automatically restart all equipment after a shutdown"], correct:0},
+  {topic:"Process Automation", text:"A plant's automation upgrade project includes implementing a 'cascade control' loop, where the output of a level controller becomes the setpoint for a downstream flow controller, which then controls a control valve. What is the primary benefit of this cascade arrangement compared to a single-loop level-to-valve control?", choices:["It eliminates the need for the flow control loop entirely","It allows the faster-responding flow loop to quickly correct disturbances (like supply pressure changes) while the slower level loop maintains the overall process target, improving overall stability","It removes the need for any level measurement","It guarantees the valve never needs maintenance"], correct:1},
+
+  {topic:"Water Treatment Process", text:"In a potable water treatment plant, what is the primary purpose of the coagulation/flocculation stage before sedimentation?", choices:["To disinfect the water with chlorine","To cause small suspended particles to aggregate into larger flocs that can settle out","To add fluoride for dental health","To measure the influent flow rate"], correct:1},
+  {topic:"Water Treatment Process", text:"A PLC controls a coagulant (alum or PACl) dosing pump in flow-paced mode with a feedback trim from a streaming current monitor. What is the primary purpose of the streaming current monitor in this control scheme?", choices:["To measure the water's temperature","To provide a real-time indication of coagulation effectiveness so the PLC can fine-tune the dose beyond simple flow-pacing","To replace the need for a flow meter","To control the plant's lighting system"], correct:1},
+  {topic:"Water Treatment Process", text:"What is the primary purpose of a chlorine residual analyzer with PLC feedback control on a chemical feed system at a water treatment plant?", choices:["To automatically adjust the chlorine dose to maintain a target residual for adequate disinfection without overdosing","To measure the pH of the raw water only","To control the plant's HVAC system","To replace the need for a flow meter on the clearwell"], correct:0},
+  {topic:"Instrumentation", text:"A turbidimeter on a filter effluent line is used by the PLC to trigger an automatic filter-to-waste sequence if turbidity exceeds a setpoint after a filter backwash. What is the primary regulatory/operational reason for this control strategy?", choices:["To save electricity during backwash","To prevent water with elevated turbidity (which can carry pathogens) from entering the clearwell/distribution system immediately after a backwash event","To increase the filter's run time indefinitely","To calibrate the PLC's analog input automatically"], correct:1},
+  {topic:"Instrumentation", text:"A PLC-based filter control system uses differential pressure (headloss) across a granular media filter to determine when a backwash cycle should be initiated. What does an abnormally rapid increase in headloss (compared to historical trends) typically indicate?", choices:["The filter media is becoming clogged faster than normal, possibly due to a coagulation process upset increasing solids loading","The PLC's analog card is malfunctioning","The clearwell level is too high","The chlorine residual is too high"], correct:0},
+  {topic:"Pump Control Logic", text:"A high-service (distribution) pump station uses PLC logic to stage multiple pumps on and off based on a discharge pressure transmitter, with each pump having a slightly different pressure setpoint (staggered setpoints). What is the primary purpose of staggering the setpoints rather than using one setpoint for all pumps?", choices:["To prevent all pumps from starting and stopping simultaneously (hunting) and to allow smooth, sequential staging as demand changes","To intentionally cause all pumps to run continuously","To eliminate the need for a pressure transmitter","To bypass the VFDs entirely"], correct:0},
+  {topic:"VFD Integration", text:"A water distribution pump station uses VFDs with a PID loop controlling discharge pressure. During a sudden large demand event (e.g., a fire flow), the PID output saturates at 100% (60Hz) but pressure still drops below setpoint because a single pump cannot meet demand. What should the PLC logic do in this situation?", choices:["Continue running only the single VFD pump indefinitely with no further action","Use the saturated PID output condition combined with a pressure deviation as a trigger to stage on an additional constant-speed or VFD pump to help meet demand","Immediately shut down all pumps","Switch the analog output to 0-10V automatically"], correct:1},
+  {topic:"SCADA Systems", text:"A water utility's SCADA system polls remote well sites over a cellular/radio telemetry network with relatively low bandwidth and occasional dropouts, compared to a wired Ethernet plant network. What design practice helps ensure critical alarms (e.g., low chlorine residual) are still received promptly despite these limitations?", choices:["Polling all data points at the same low-priority rate","Configuring critical points for unsolicited/event-driven reporting or higher-priority polling so important changes are transmitted promptly rather than waiting for a full poll cycle","Disabling all alarms on remote sites to reduce traffic","Removing the telemetry system entirely and relying on manual site visits only"], correct:1},
+  {topic:"Modbus TCP", text:"A SCADA integration project requires reading data from a third-party chemical analyzer over Modbus TCP. The vendor's register map lists a value as 'signed 16-bit integer, scale factor x0.01'. The PLC reads a raw register value of -150. What is the correctly scaled engineering value?", choices:["-1.50","150.00","-150.00","1.50"], correct:0},
+  {topic:"Alarm Management", text:"A water treatment plant's SCADA system is being configured to comply with a regulatory requirement for continuous chlorine residual monitoring with automatic operator notification if residual drops below the minimum required value for a sustained period. What combination of PLC/SCADA configuration best supports this requirement?", choices:["A single momentary alarm with no time delay and no notification, relying on operators to notice on the HMI","A low-residual alarm with an appropriate time delay (to avoid nuisance trips from brief fluctuations), tied to an automatic notification (e.g., SMS/email/dialer) and logged in the historian for compliance reporting","Disabling the chlorine analyzer's alarm entirely to reduce nuisance alarms","Setting the alarm setpoint to zero so it never activates"], correct:1},
+  {topic:"Electrical Safety", text:"A control panel is being upgraded to add a new VFD. The panel's existing main breaker and conductors were sized for the previous load. What must be verified before energizing the new VFD to ensure electrical safety and code compliance?", choices:["Only that the VFD's display screen works correctly","That the existing breaker, conductor ampacity, and short-circuit rating are adequate for the new VFD's full load and inrush current, per applicable electrical codes","That the VFD's enclosure color matches the panel","That the PLC's IP address is unique"], correct:1},
+  {topic:"Troubleshooting", text:"A PLC program uses a 'watchdog timer' bit that toggles every scan and is monitored by a separate safety relay or external device to detect if the PLC has stopped scanning (e.g., due to a fault or major error). If the watchdog bit stops toggling, what is the typical safety-related response?", choices:["The PLC will automatically repair its own program","No response is needed; this is purely cosmetic","The external monitoring device de-energizes critical outputs or places the system in a safe state, since the PLC may no longer be reliably executing logic","The HMI will automatically restart the SCADA server"], correct:2},
+  {topic:"Troubleshooting", text:"A PLC analog input for a flow meter reads correctly at low and mid-range flows but 'pegs' at the maximum scaled value (appears to clip) whenever actual flow exceeds a certain point, even though the flow meter's display shows a higher value. What is a likely cause?", choices:["The PLC's analog input scaling (engineering units range) is set lower than the flow meter's actual output range, causing values above the configured maximum to be clipped","The flow meter is broken","The wet well is overflowing","The HMI trend is using the wrong color"], correct:0},
+  {topic:"Process Automation", text:"A plant is implementing a SCADA-based 'energy management' strategy where certain large pumps are scheduled to run preferentially during off-peak electricity rate periods, as long as process conditions (e.g., tank levels) allow. What PLC programming structure is most appropriate to balance this scheduling goal with process safety?", choices:["Hard-code the pumps to only run during off-peak hours regardless of tank levels","Use the time-of-day schedule as a preference/bias within the control logic, but always allow process interlocks (e.g., high/low level limits) to override the schedule when necessary for safe operation","Disable all level interlocks during off-peak hours","Remove the PLC entirely and use only manual control during off-peak hours"], correct:1},
+  {topic:"Wastewater Treatment Process", text:"A plant uses a membrane bioreactor (MBR) process where permeate is pulled through submerged membranes by a permeate pump under PLC control, with periodic backpulse and air-scour cycles to reduce membrane fouling. If the PLC's transmembrane pressure (TMP) reading trends steadily upward over weeks despite normal backpulse cycles, what does this most likely indicate?", choices:["The membranes are becoming progressively fouled and may require a chemical cleaning (CIP) cycle","The PLC's analog card needs replacement","The permeate pump is oversized","The influent flow has stopped completely"], correct:0},
+  {topic:"Instrumentation", text:"A plant installs a new ORP (oxidation-reduction potential) sensor in a dechlorination process, with the PLC controlling sodium bisulfite dosing based on ORP feedback. Immediately after installation, the ORP reading is unstable and does not correspond to expected values even after the standard warm-up period. What should be checked first?", choices:["The sensor's wiring polarity and proper immersion/wetting of the sensor tip, along with verification against a calibration standard","The PLC's program scan time only","The HMI's screen brightness","The chlorine analyzer on a completely separate process"], correct:0},
+  {topic:"PLC Fundamentals", text:"A PLC program uses a User-Defined Function Block (UDFB) for 'Pump Control' that is instantiated multiple times, once for each pump in a station, with each instance having its own set of internal timers, alarms, and status bits. What is the primary maintainability benefit of this approach compared to writing separate, duplicated rungs for each pump?", choices:["UDFBs run faster than any other programming method in all cases","Changes to the pump control logic (e.g., adding a new interlock) can be made once in the UDFB definition and automatically apply to all pump instances, reducing errors from inconsistent duplicated logic","UDFBs eliminate the need for any I/O wiring","UDFBs are required by all PLC manufacturers for any program to function"], correct:1},
+  {topic:"Digital I/O", text:"A safety-rated emergency stop circuit uses dual-channel digital inputs to a safety PLC, where both channels must agree (both TRUE or both FALSE) within a short time window, otherwise a 'discrepancy fault' is raised. What is the primary purpose of this dual-channel discrepancy monitoring?", choices:["To reduce the number of wires needed for the E-stop circuit","To detect a single failure (e.g., a stuck contact or broken wire) in the safety circuit that might otherwise go unnoticed and compromise the safety function","To increase the PLC's scan time intentionally","To allow the E-stop to be bypassed automatically"], correct:1},
+  {topic:"Analog Signals", text:"A PLC analog output module sends a 4-20mA signal to a control valve positioner to modulate a chemical feed valve. The valve positioner is observed to be fully closed even when the PLC output, measured with a meter at the terminal, reads a correct 12mA (50%) signal. What is a likely cause to investigate at the positioner itself?", choices:["The positioner's internal calibration, zero/span settings, or its own air supply (for pneumatic actuators) may be misconfigured or lost, preventing correct valve positioning despite a correct input signal","The PLC's CPU has failed completely","The HMI trend resolution is too coarse","The 4-20mA signal type is fundamentally incompatible with all valve positioners"], correct:0},
+  {topic:"Sewage Treatment Process", text:"A plant's PLC-controlled chemical phosphorus removal system doses ferric chloride ahead of the secondary clarifiers based on influent flow and a fixed dose rate (mg/L). Lab results show effluent phosphorus is higher than the permit limit during periods of high influent flow, despite the flow-paced dosing. What automation enhancement could help address this?", choices:["Removing the chemical feed system entirely","Incorporating an online phosphorus or turbidity-based feedback trim in addition to flow-pacing, so the dose can be adjusted for varying influent characteristics, not just flow rate","Increasing the PLC's scan time","Switching the dosing pump to manual control only"], correct:1},
+  {topic:"Level Measurement", text:"A radar level transmitter on an open channel flow measurement application (over a flume) must be mounted at a specific height and orientation relative to the flume per the manufacturer's guidelines. If mounted too close to the flume walls, what measurement issue can occur?", choices:["The sensor will read a perfectly accurate value regardless of mounting","False echoes or signal interference from the flume walls can cause inaccurate level (and therefore flow) readings","The PLC will automatically compensate for any mounting position","The sensor's communication protocol will change automatically"], correct:1},
+  {topic:"Flow Measurement", text:"A plant uses a Coriolis flow meter to measure the mass flow of a polymer solution for sludge dewatering. The meter is mounted vertically with flow direction downward, and intermittent air entrainment in the polymer line causes erratic density and flow readings. What installation practice is commonly recommended to reduce air entrainment issues with Coriolis meters?", choices:["Mounting the meter horizontally or in an upward flow orientation, and ensuring the line stays full, per manufacturer guidance to minimize air pocket formation at the sensor","Mounting the meter as high above the process as possible regardless of orientation","Increasing the PLC's scan time to compensate","Switching to a 0-10V signal type instead of 4-20mA"], correct:0},
+  {topic:"Modbus RTU", text:"A plant technician adds a new instrument to an existing Modbus RTU network and assigns it slave address 5, the same address as an existing flow meter. After this change, both devices begin reporting intermittent or garbled data. What is the most likely cause and appropriate fix?", choices:["The new instrument has a manufacturing defect; replace it","A duplicate slave address causes both devices to respond to the same polling requests, creating bus conflicts; assign the new instrument a unique, unused slave address","The RS-485 cable is the wrong color and must be replaced","The PLC's scan time must be increased to compensate for the duplicate address"], correct:1},
+  {topic:"EtherNet/IP", text:"A plant's PLC communicates with multiple remote I/O racks over EtherNet/IP using an unmanaged switch in a daisy-chain (ring not closed) topology. A single switch failure mid-chain causes all downstream I/O racks to lose communication, even though they are still individually powered. What network design change would improve resilience to this type of single-point failure?", choices:["Using a single unmanaged switch for the entire plant with no redundancy","Implementing a managed switch architecture with redundant ring topology (e.g., DLR - Device Level Ring) so a single break does not isolate downstream devices","Removing all switches and wiring each device directly to the PLC with no switches at all","Reducing the PLC's program size"], correct:1},
+  {topic:"HMI Operations", text:"An HMI project standard requires that all manual override (HAND mode) controls be visually distinct (e.g., a different color or icon) from automatic (AUTO mode) controls, and that any equipment left in HAND mode for an extended period triggers an HMI/SCADA notification. What is the primary operational reason for this practice?", choices:["To make the HMI look more colorful for aesthetic purposes only","To help operators quickly identify equipment that is not under automatic PLC control and may not respond to normal process conditions or alarms as expected, reducing the risk of equipment being inadvertently left in manual for too long","To reduce the PLC's memory usage","To eliminate the need for any alarms on that equipment"], correct:1},
+  {topic:"Motor Control", text:"A large blower motor is equipped with both a standard thermal overload relay and a separate winding temperature sensor (e.g., PT100 or thermistor) wired to a dedicated motor protection relay, which also reports status to the PLC via a digital input. What is the primary advantage of the winding temperature sensor compared to relying on the thermal overload relay alone?", choices:["The winding sensor directly measures actual motor winding temperature, providing more precise overheating protection than a current-based overload relay, which only estimates temperature indirectly","The winding sensor eliminates the need for any electrical protection device","The winding sensor controls the motor's speed directly","The winding sensor replaces the need for a motor starter"], correct:0},
+  {topic:"Alarm Management", text:"A plant's SCADA alarm summary shows a 'PLC Communication Fault' alarm for a remote pump station that has been active continuously for several days, alongside numerous individual point-level alarms (e.g., 'Pump 1 Status Unknown', 'Level Unknown') for the same station. From an alarm management perspective, what is a recommended approach to handle this situation?", choices:["Leave all alarms active indefinitely with no action, since they are technically all true","Address the root cause (the communication fault) as the primary actionable alarm, and consider suppressing or grouping the dependent point-level alarms for that station while communication is down, to avoid alarm flooding while clearly indicating the underlying cause","Delete all historical records of the communication fault","Set the communication fault alarm to the lowest priority since it has been active for a long time"], correct:1},
+  {topic:"VFD Integration", text:"A VFD-controlled pump exhibits resonance (excessive vibration/noise) at certain operating frequencies (e.g., around 35-40Hz), but runs smoothly at frequencies above and below this range. What VFD parameter feature is commonly used to address this issue without requiring mechanical changes?", choices:["Increasing the VFD's maximum frequency limit only","Configuring 'skip frequencies' (a programmable band the VFD will not operate within continuously) so the drive accelerates/decelerates through, but does not sustain operation in, the resonant range","Disabling the VFD's overload protection","Switching the VFD's control method from the PLC to local HOA only"], correct:1},
+  {topic:"Process Automation", text:"A plant is implementing a SCADA-based 'recipe' system for batch chemical mixing (e.g., polymer makedown), where the PLC sequences water fill, chemical addition, and mixing times based on a selected recipe (e.g., '0.5% solution' vs '0.25% solution'). What is the primary benefit of using a recipe-based approach compared to hard-coded fixed sequences?", choices:["Recipes eliminate the need for any PLC programming at all","Recipes allow operators to select different parameter sets (e.g., concentrations, mix times) for the same general sequence without requiring a PLC program change for each variation","Recipes automatically order more chemical when supplies run low","Recipes remove the need for any level or flow instrumentation"], correct:1},
+  {topic:"Instrumentation", text:"A plant's online instrumentation includes a UV-254 absorbance analyzer used as a surrogate for organic content in the water, with the PLC logging this value alongside flow and chemical dosing data for process optimization and reporting. What is the primary advantage of using such online surrogate parameters compared to relying solely on periodic lab samples?", choices:["Online surrogates eliminate the need for any laboratory testing under all regulations","Online surrogates provide continuous, real-time data that can support faster process adjustments and trend analysis between less-frequent lab samples, which remain necessary for regulatory compliance in many cases","Online surrogates are always more accurate than any laboratory method","Online surrogates remove the need for a PLC entirely"], correct:1},
+  {topic:"Troubleshooting", text:"A plant's SCADA system shows a PLC's CPU 'force' indicator and 'fault' indicator both active simultaneously, while the process appears to be running normally on the surface. What is the appropriate troubleshooting priority in this situation?", choices:["Ignore both indicators since the process looks normal","Investigate both conditions: identify what is forced (and whether it masks a real issue) and determine the cause of the fault, since a fault condition combined with active forces could mean a real problem is being hidden from normal indications","Immediately replace the PLC CPU without further investigation","Increase the HMI refresh rate to make the indicators disappear"], correct:1},
+  {topic:"Electrical Safety", text:"A plant's electrical safety program requires periodic infrared (thermal imaging) inspections of motor control centers and control panels while energized. What is the primary purpose of this practice?", choices:["To check the color temperature of indicator lights","To identify abnormal heating at connections, breakers, or components (which can indicate loose connections, overloads, or impending failures) before they cause an outage or fire","To measure the ambient room temperature only","To replace the need for any other electrical testing"], correct:1},
+  {topic:"Pump Control Logic", text:"A wet well pump station's PLC logic includes a 'high level override' that, if the wet well level continues to rise even with all available pumps running (e.g., due to a downstream blockage or pump failure), automatically opens a normally-closed bypass/overflow valve to a holding pond as a last resort before uncontrolled overflow. From a control system design perspective, what principle does this represent?", choices:["Defense-in-depth / layered protection, where automated logic provides an additional safeguard beyond normal pump operation for extreme conditions","Eliminating the need for any level transmitters","Reducing the number of pumps required at the station","Replacing the need for any operator notification"], correct:0},
+  {topic:"SCADA Systems", text:"A water utility's SCADA system is required to maintain a minimum of one year of historical trend data for regulatory reporting (e.g., chlorine residual, turbidity). The historian server's storage is nearing capacity. What is an appropriate long-term solution that maintains data integrity for compliance?", choices:["Stop logging data entirely until storage is upgraded","Implement a data retention/archiving strategy (e.g., moving older data to lower-cost storage or a separate archive database) while maintaining accessibility for required reporting periods, combined with adding storage capacity as needed","Reduce the logging interval to once per day for all points without considering regulatory requirements","Delete historical data older than one week to save space"], correct:1},
+
+  {topic:"Water Treatment Process", text:"A lime softening water treatment process uses a PLC to control lime slurry feed rate based on raw water hardness and flow rate. If the lime feed system underdoses during a period of increasing raw water hardness, what is the most likely downstream impact?", choices:["Improved disinfection byproduct formation","Insufficient hardness removal, potentially causing scaling issues downstream and failing to meet treatment goals","Increased chlorine residual automatically","Reduced influent flow rate"], correct:1},
+  {topic:"Water Treatment Process", text:"A membrane (RO) water treatment plant uses a PLC to monitor differential pressure across membrane stages and automatically initiate a clean-in-place (CIP) sequence when differential pressure exceeds a threshold. What does a rapidly rising differential pressure across a membrane stage typically indicate?", choices:["The membranes are operating at peak efficiency with no issues","Fouling or scaling of the membrane surfaces, restricting flow and increasing pressure drop","The feed pump has stopped completely","The PLC's analog card has failed"], correct:1},
+  {topic:"Water Treatment Process", text:"A PLC-controlled fluoridation system doses fluorosilicic acid proportional to plant flow, with a separate analyzer providing feedback on fluoride concentration in the finished water. If the analyzer reading consistently trends higher than the calculated target despite a constant flow-paced dose, what should be investigated first?", choices:["The PLC's program scan time","Possible drift or fouling of the fluoride analyzer, or a change in the actual concentration/strength of the chemical being fed (e.g., a new chemical delivery with different concentration)","The color of the chemical feed tubing","The HMI's screen resolution only"], correct:1},
+  {topic:"Instrumentation", text:"A plant uses an online total organic carbon (TOC) analyzer ahead of the disinfection process, with the PLC using this value to help anticipate disinfection byproduct (DBP) formation potential. If this analyzer goes offline (loss of communication), what is an appropriate PLC/SCADA design response?", choices:["Continue using the last received TOC value indefinitely with no indication to operators","Generate a 'sensor communication fault' alarm and, depending on the control strategy, fall back to a conservative default value or flow-paced-only dosing until communication is restored, while clearly flagging the data as unreliable","Automatically shut down the entire plant","Ignore the loss of communication since TOC is not related to disinfection"], correct:1},
+  {topic:"Instrumentation", text:"A plant's online particle counter (used as an early warning for filter performance) reports values in particles per mL across multiple size bins (e.g., 2-5 micron, 5-15 micron). The PLC trends the total particle count and compares it to a baseline. A sudden spike in the larger size bins (without a corresponding spike in smaller bins) after a filter backwash most likely indicates what?", choices:["A media breakthrough or disturbance releasing larger particles, such as media migration or a problem with the underdrain, rather than a general turbidity increase","A calibration error in the PLC's CPU","An issue with the plant's Ethernet switch","A normal and expected condition with no further investigation needed"], correct:0},
+  {topic:"Pump Control Logic", text:"A booster pump station serving a pressure zone uses a PLC with a PID loop controlling pump speed to maintain a target discharge pressure, with a secondary 'trim' input from a remote pressure transmitter located at a critical point further out in the distribution system (rather than only at the pump station). What is the primary benefit of using the remote pressure point as a trim input?", choices:["It eliminates the need for the local pressure transmitter at the pump station","It allows the control system to better account for pressure losses through the distribution piping under varying demand, maintaining adequate pressure at a critical point rather than just at the pump discharge","It increases the pump's maximum flow capacity","It removes the need for any PID tuning"], correct:1},
+  {topic:"Pump Control Logic", text:"A raw water intake pump station includes PLC logic to automatically reduce pump speed (via VFD) if the suction-side level (from the source water body or wet well) drops below a setpoint, in addition to a hard low-level shutdown at an even lower setpoint. What is the primary purpose of having both a 'reduce speed' setpoint and a separate 'shutdown' setpoint?", choices:["To provide a graduated response: first attempting to protect the pump and source by reducing demand, with a hard shutdown as a final safeguard if the reduced speed is insufficient or the level continues to drop","To make the PLC program more complex with no operational benefit","To eliminate the need for any level transmitter","To ensure the pump always runs at maximum speed regardless of suction conditions"], correct:0},
+  {topic:"VFD Integration", text:"A VFD is configured with 'sleep' and 'wake' functions for a booster pump application, where the VFD will stop the pump entirely if the speed reference drops below a minimum for a sustained period (sleep), and restart it if pressure drops below a setpoint (wake). What is the primary benefit of this feature in a low-flow/low-demand scenario?", choices:["It prevents the pump from running continuously at very low, inefficient speeds (which can also cause motor cooling issues) during periods of minimal demand, instead cycling off until needed","It increases the pump's maximum speed beyond rated limits","It eliminates the need for any pressure transmitter","It disables all PLC communication during low demand"], correct:0},
+  {topic:"VFD Integration", text:"During commissioning, a VFD's motor parameters (e.g., nameplate voltage, current, frequency, RPM, power factor) must be correctly entered or auto-tuned before the drive can properly control the connected motor using vector/flux-based control modes. What is the primary risk of leaving these parameters at incorrect default values?", choices:["No risk; VFDs ignore motor parameters entirely in all control modes","Poor motor control performance (e.g., inaccurate torque/speed response, nuisance trips, or reduced efficiency), since the VFD's control algorithms rely on an accurate motor model","The VFD will automatically detect and correct any parameter errors with no setup required","The PLC's analog output range will change automatically"], correct:1},
+  {topic:"Modbus TCP", text:"A PLC is configured as a Modbus TCP client polling a remote RTU at a lift station over a cellular router. The connection works initially but drops after a period of inactivity, requiring the PLC to re-establish the connection, causing brief data gaps. What configuration change commonly addresses this issue?", choices:["Increasing the PLC's program size","Configuring a keep-alive mechanism or periodic polling interval short enough to prevent the cellular router/firewall from timing out and closing the idle TCP connection","Changing the Modbus function code to an unsupported value","Disabling the PLC's Ethernet port entirely"], correct:1},
+  {topic:"Modbus TCP", text:"A SCADA integrator is mapping Modbus TCP holding registers from a new analyzer into the PLC. The vendor documentation specifies that register addresses in the documentation are '1-based' (starting at 1), but the Modbus protocol itself uses '0-based' addressing in the actual request. What is the practical implication for the PLC configuration?", choices:["No adjustment is needed; 1-based and 0-based addressing are identical in all cases","The PLC's polling configuration may need to use an address one less than the documented register number (e.g., documented register 40001 might correspond to protocol address 0) depending on the specific PLC/driver convention","The analyzer must be physically rewired to fix this","The Modbus TCP port number must be changed to 503"], correct:1},
+  {topic:"Modbus RTU", text:"A Modbus RTU master (PLC) is configured for even parity, 1 stop bit, while a newly added slave device is configured for no parity, 1 stop bit, both at the same baud rate. What is the most likely result of this mismatch?", choices:["The devices will communicate normally since baud rate is the only parameter that matters","Communication errors or complete failure to communicate with that slave device, since parity settings must match between master and slave on the same serial line","The PLC will automatically detect and correct the parity setting","The slave device will switch to Modbus TCP automatically"], correct:1},
+  {topic:"EtherNet/IP", text:"A plant standard requires that all new field devices connected via EtherNet/IP have their IP addresses assigned statically (not via DHCP) and documented in a network architecture diagram. What is the primary operational reason for this practice in an industrial control environment?", choices:["Static addressing has no real benefit over DHCP in industrial settings","Static IP addressing ensures devices retain consistent addresses for PLC communication configuration, simplifying troubleshooting and preventing communication loss if a DHCP server becomes unavailable or reassigns addresses","DHCP is not supported by any industrial Ethernet protocol","Static addressing eliminates the need for any network documentation"], correct:1},
+  {topic:"HMI Operations", text:"A plant's HMI includes a 'maintenance mode' for certain equipment, which, when activated by an authorized user, suppresses non-critical alarms for that equipment and displays a clear visual indicator (e.g., a wrench icon) on the overview screen. What is the primary purpose of requiring this mode to automatically expire after a set time (e.g., 8 hours) if not manually cleared?", choices:["To make the HMI more colorful","To prevent equipment from being inadvertently left in a state where important alarms remain suppressed long after maintenance work is actually completed, which could mask a real issue","To increase the PLC's scan time","To remove the need for any maintenance logging"], correct:1},
+  {topic:"Motor Control", text:"A plant uses a 'two-speed' motor (e.g., 4-pole/8-pole) for a large blower, controlled by the PLC through separate contactors for high-speed and low-speed windings, with appropriate interlocking to prevent both speeds from being energized simultaneously. What is the primary purpose of the interlocking between the high-speed and low-speed contactors?", choices:["To increase the motor's horsepower rating","To prevent simultaneous energization of conflicting winding configurations, which could cause severe electrical and mechanical damage to the motor","To allow the motor to run in reverse automatically","To eliminate the need for a thermal overload relay"], correct:1},
+  {topic:"Alarm Management", text:"A plant is implementing alarm shelving, where an operator can temporarily suppress a specific alarm (e.g., during known maintenance) for a limited, logged duration, after which the alarm automatically becomes active again if the underlying condition still exists. What is the key difference between alarm shelving and simply disabling an alarm in the PLC program?", choices:["There is no difference; both permanently remove the alarm","Shelving is a temporary, time-limited, and typically logged/audited SCADA-level suppression that automatically expires, whereas disabling the alarm in the PLC program is a more permanent change requiring a program modification and is not automatically time-limited","Disabling an alarm in the PLC program is always temporary and automatically reverts","Shelving requires rewriting the PLC program, while disabling does not"], correct:1},
+  {topic:"Process Automation", text:"A plant implements 'feedforward' control for a chemical dosing system, where the dosing rate is adjusted in anticipation of an upcoming flow change (e.g., based on a known pump start sequence) rather than only reacting after the flow change is measured. What is the primary benefit of feedforward control compared to feedback-only control in this scenario?", choices:["Feedforward control eliminates the need for any flow measurement","Feedforward control can reduce the lag/delay in dosing adjustment by responding to a known upcoming disturbance immediately, rather than waiting for the feedback loop to detect and correct after the fact","Feedforward control guarantees zero chemical usage","Feedforward control removes the need for any PLC programming"], correct:1},
+  {topic:"Wastewater Treatment Process", text:"A plant operating a tertiary filtration system (e.g., cloth disk filters) downstream of secondary clarifiers uses a PLC to control filter rotation and backwash based on differential level (headloss) across the filter media, similar to granular media filters. If the PLC's headloss-based backwash trigger fails to activate despite visibly high headloss on a local gauge, what should be checked?", choices:["The PLC's analog input for the headloss measurement (transmitter calibration, wiring, or scaling) and the backwash trigger setpoint configuration in the program","The color of the filter cloth","The plant's irrigation system","The HMI's font size"], correct:0},
+  {topic:"Sewage Treatment Process", text:"A plant's PLC controls a series of mixers in an anoxic zone (for denitrification) that must run continuously except during scheduled maintenance, with a 'mixer failed' alarm based on motor current feedback (low current indicating the mixer may not be properly mixing, e.g., due to a broken shaft or coupling). Why is current-based monitoring used here in addition to simple run/stop status?", choices:["Current monitoring is purely for energy billing and has no process relevance","A motor can show a 'running' status (energized) while drawing abnormally low current, which may indicate a mechanical failure (e.g., broken coupling) where the motor spins freely but is not actually mixing the tank contents, a condition that simple run/stop status would not detect","Current monitoring eliminates the need for any run/stop status indication","Current monitoring is required by all motor starters regardless of application"], correct:1},
+  {topic:"Level Measurement", text:"A plant uses a capacitance-based point level switch (rather than continuous level transmitter) as a backup high-level alarm in a chemical storage tank. Compared to a float-based switch, what is a key advantage of a capacitance switch in this application, particularly for viscous or coating-prone chemicals?", choices:["Capacitance switches have moving parts that float-based switches do not, providing more reliable operation","Capacitance switches typically have no moving parts and can be designed to handle coating buildup better than float switches, which can become stuck or fouled by viscous/sticky materials","Capacitance switches always provide a continuous 4-20mA signal, never a discrete switch output","Capacitance switches eliminate the need for any PLC programming"], correct:1},
+  {topic:"Flow Measurement", text:"A plant's PLC calculates 'instantaneous flow' from a flow meter's pulse output by counting pulses over a fixed time window (e.g., 1 second) and applying a pulse-to-volume conversion factor (K-factor). If the flow meter's K-factor is entered incorrectly in the PLC (e.g., off by a factor of 10), what symptom would be observed?", choices:["No symptom; K-factor errors are automatically corrected by the PLC","The displayed instantaneous flow and totalized volume would both be proportionally incorrect (e.g., off by a factor of 10) compared to actual flow, even though the raw pulse signal itself is correct","Only the totalized volume would be affected, not the instantaneous flow","The flow meter's physical display would also show the same incorrect value as the PLC"], correct:1},
+  {topic:"Troubleshooting", text:"A plant experiences a brief power outage. After power is restored, the PLC and most field devices resume normal operation, but one VFD remains in a faulted state requiring a manual reset, while other VFDs on the same circuit restarted automatically (if configured to do so). What configuration difference between the VFDs is the most likely explanation?", choices:["The faulted VFD's 'automatic fault reset' or 'power loss restart' parameters are configured differently (e.g., disabled or set to require manual reset) compared to the other VFDs","The faulted VFD is a different color than the others","The PLC's program only controls some of the VFDs","The faulted VFD's motor is a different horsepower than the others, which always requires manual reset after power loss"], correct:0},
+  {topic:"Troubleshooting", text:"A plant's SCADA historian shows a gap in trend data for several hours overnight for all points from a particular remote PLC, while other remote PLCs show continuous data for the same period. Field investigation finds the remote PLC was running normally (local HMI showed correct values) throughout that period. What is the most likely cause of the historian gap?", choices:["The remote PLC's program was corrupted","A communication path issue (e.g., network link, radio, or VPN) specifically between that remote PLC's SCADA interface and the central historian/SCADA server during that period, rather than a PLC-level issue","The wet well at that remote site was empty","The PLC's battery was low, affecting only historian communication"], correct:1},
+  {topic:"Electrical Safety", text:"A plant's confined space entry procedure for a wet well includes continuous atmospheric monitoring (e.g., for oxygen levels, hydrogen sulfide, and combustible gases) with readings logged and alarms set to evacuate if unsafe conditions are detected. From a PLC/SCADA integration perspective, what is a reasonable design consideration if this atmospheric monitor is integrated with the plant's control system?", choices:["The atmospheric monitor's alarms should be given the same low priority as routine process alarms, since both are 'just alarms'","Given the life-safety nature of atmospheric monitoring during confined space entry, any integration should ensure these alarms are highly visible/prioritized and that integration does not introduce delays or failure modes that could compromise the timeliness of evacuation alarms for personnel","Atmospheric monitoring should never be connected to the PLC/SCADA system under any circumstances","The atmospheric monitor only needs to be checked once per week regardless of entry activities"], correct:1},
+  {topic:"PLC Fundamentals", text:"A PLC program uses a state machine (sequencer) structure for a multi-step batch process (e.g., chemical makedown), where each 'state' represents a step (fill, mix, transfer, idle) and transitions occur based on conditions (timers, level switches, operator commands). Compared to a single large rung of combined logic for the entire sequence, what is a key advantage of the state machine approach for troubleshooting?", choices:["State machines are always faster in terms of PLC scan time than any other approach, with no other benefits","The current state can be directly monitored (e.g., on the HMI) to immediately show which step of the sequence the process is in, making it easier to diagnose where a sequence is stuck or behaving unexpectedly, compared to deciphering a single complex rung","State machines eliminate the need for any timers","State machines remove the need for any operator interface"], correct:1},
+  {topic:"PLC Fundamentals", text:"A PLC program includes extensive in-line comments, rung descriptions, and a tag naming convention (e.g., prefixes indicating data type and area, such as 'WW1_LIT_101' for a wet well 1 level indicating transmitter). From a long-term maintenance perspective, what is the primary value of this documentation practice?", choices:["It has no practical value and only increases file size","It significantly improves the ability of future technicians/engineers (who may not be the original programmer) to understand, troubleshoot, and safely modify the program, reducing the risk of errors during future changes","It is required by the PLC hardware to function correctly","It automatically generates the HMI graphics"], correct:1},
+  {topic:"Digital I/O", text:"A plant's PLC I/O list specifies that all field-wired digital inputs for critical alarms (e.g., high level, pump fail) use 'fail-safe' wiring, meaning the input is normally energized (TRUE) during the normal/healthy condition, and de-energizes (goes FALSE) to indicate the alarm condition (e.g., using a normally-closed contact that opens on alarm). What is the primary safety benefit of this 'fail-safe' (de-energize to alarm) wiring philosophy?", choices:["It has no safety benefit compared to the opposite wiring philosophy","If a wire breaks, a sensor loses power, or the field device fails in a way that de-energizes the circuit, the PLC will see this as the alarm condition (FALSE/de-energized), rather than failing silently in the 'normal' state, helping ensure failures are detected rather than masked","It allows the PLC to use less memory for digital inputs","It eliminates the need for any alarm configuration in the PLC program"], correct:1},
+  {topic:"Instrumentation", text:"A plant's level transmitters, pressure transmitters, and analyzers are all connected to PLC analog input cards through a common 24VDC power supply. During troubleshooting, a technician notices that when one particular transmitter is disconnected, several other unrelated transmitters' readings also become erratic. What is a likely cause to investigate?", choices:["The disconnected transmitter has no relationship to the others; this is purely coincidental and not worth investigating","The shared 24VDC power supply may be undersized, overloaded, or experiencing a fault, such that the load change from disconnecting one transmitter affects the voltage available to the others on the same supply","The PLC's CPU needs to be replaced","The HMI's screen resolution is too low"], correct:1},
+  {topic:"Wastewater Treatment Process", text:"A plant's PLC implements 'step feed' control for an activated sludge process, where influent flow can be distributed to different points along an aeration basin (e.g., the head end vs. an intermediate point) via PLC-controlled gates or valves, based on operational strategy (e.g., to manage solids loading during wet weather). What is the primary operational flexibility this provides compared to a fixed single-point feed?", choices:["It eliminates the need for any aeration in the basin","It allows operators/the control system to adjust where solids loading occurs along the basin in response to varying flow and loading conditions (e.g., wet weather events), which can help maintain treatment performance and manage solids inventory","It removes the need for any clarifiers downstream","It guarantees the influent flow rate will never change"], correct:1},
+  {topic:"Process Automation", text:"A plant's automation standard requires that any PLC program change made in the field (e.g., during troubleshooting) be documented and the updated program backed up to a central repository within a defined timeframe (e.g., 24 hours), with version control tracking who made the change and why. What is the primary risk this practice is designed to mitigate?", choices:["The risk of the PLC running out of memory due to too many comments","The risk of 'configuration drift', where the running program in the field no longer matches the documented/backed-up version, which can cause confusion, lost changes, or use of an outdated program if the PLC needs to be replaced or restored after a failure","The risk of the HMI screen resolution changing unexpectedly","The risk of the VFD's parameters resetting to default"], correct:1},
+  {topic:"Alarm Management", text:"A plant's SCADA system generates a 'rate of change' alarm for a level transmitter (e.g., alarming if the level changes by more than X% within Y seconds), in addition to standard high/low level alarms. What type of condition is this rate-of-change alarm primarily designed to detect that simple high/low alarms might miss?", choices:["Slow, gradual level changes during normal filling/draining cycles, which simple high/low alarms already cover adequately","Sudden, abnormal level changes (e.g., a sudden drop indicating a possible pipe break, or a sudden rise indicating a blockage) that occur within the normal high/low alarm band but represent an unusual and potentially urgent process upset","The PLC's scan time being too slow","The HMI's color scheme being incorrect"], correct:1},
+  {topic:"VFD Integration", text:"A plant's VFDs are configured to communicate 'fault codes' (not just a generic fault bit) to the PLC via an analog or digital word value, which the PLC then translates into specific HMI alarm messages (e.g., 'VFD1: Overcurrent Fault' vs 'VFD1: Overtemperature Fault' vs 'VFD1: Communication Loss'). What is the primary operational benefit of this more detailed fault reporting compared to a single generic 'VFD Fault' indication?", choices:["It has no operational benefit and only adds complexity","It allows operators/technicians to more quickly understand the nature of a VFD fault directly from the HMI, potentially reducing troubleshooting time by narrowing down the likely cause before even going to the field","It eliminates the need for the VFD to have any physical display","It guarantees the VFD will never fault again"], correct:1},
+  {topic:"Electrical Safety", text:"A plant's PLC control panels are required to have a clearly labeled and accessible 'panel disconnect' or main breaker, separate from the building's main electrical service disconnect, allowing the panel to be de-energized for maintenance without affecting other loads on the same circuit. What is the primary safety rationale for requiring a panel-level disconnect in addition to upstream disconnects?", choices:["It allows technicians to safely de-energize and lock out the specific panel they are working on without needing to shut down unrelated equipment or the entire building's power, reducing both the safety risk and the operational impact of maintenance","It has no safety rationale and is purely a code formality with no practical benefit","It eliminates the need for any lockout/tagout procedure","It allows the PLC to run on battery power indefinitely"], correct:0},
+  {topic:"SCADA Systems", text:"A water/wastewater utility's cybersecurity policy requires that the SCADA network be logically and physically separated from the corporate IT network, with any necessary data transfer (e.g., for reporting) occurring through a controlled, one-way or tightly restricted interface (e.g., a data diode or restricted firewall rule set), rather than direct bidirectional connectivity. What is the primary purpose of this architecture?", choices:["To make the SCADA system slower on purpose","To reduce the attack surface and risk that a compromise of the corporate IT network (e.g., via phishing/malware) could be used as a pathway to access and potentially disrupt the SCADA/control system that operates critical infrastructure","To eliminate the need for any reporting to management","To allow the SCADA system to use the same IP addresses as the corporate network"], correct:1}
+];
+
+const TOTAL_QUESTIONS = 20;
+const TIME_LIMIT_SECONDS = 30 * 60;
+const PASS_PERCENT = 80;
+
+let examQuestions = [];   // shuffled questions with shuffled choices for this attempt
+let userAnswers = [];      // index of selected choice (or null)
+let currentIndex = 0;
+let timeRemaining = TIME_LIMIT_SECONDS;
+let timerInterval = null;
+let examActive = false;
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildExam() {
+  // Shuffle the full question bank (40 questions), then select 20 for this attempt
+  const shuffledQs = shuffleArray(QUESTION_BANK);
+  examQuestions = shuffledQs.slice(0, TOTAL_QUESTIONS).map(q => {
+    // Build index list, shuffle, track new correct index
+    const order = shuffleArray([0,1,2,3]);
+    const choices = order.map(i => q.choices[i]);
+    const correct = order.indexOf(q.correct);
+    return { topic: q.topic, text: q.text, choices, correct };
+  });
+  userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+  currentIndex = 0;
+  timeRemaining = TIME_LIMIT_SECONDS;
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function startExam() {
+  buildExam();
+  examActive = true;
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('resultsScreen').classList.add('hidden');
+  document.getElementById('examScreen').classList.remove('hidden');
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    updateTimerDisplay();
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      submitExam();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  const header = document.getElementById('headerTimer');
+  el.textContent = formatTime(timeRemaining);
+  header.textContent = examActive ? ('Time Remaining: ' + formatTime(timeRemaining)) : '';
+  if (timeRemaining <= 60) {
+    el.classList.add('low');
+  } else {
+    el.classList.remove('low');
+  }
+}
+
+function renderQuestion() {
+  const q = examQuestions[currentIndex];
+  document.getElementById('qProgressText').textContent = `Question ${currentIndex + 1} of ${TOTAL_QUESTIONS}`;
+  document.getElementById('progressFill').style.width = ((currentIndex+1)/TOTAL_QUESTIONS*100) + '%';
+  document.getElementById('qTopic').textContent = q.topic;
+  document.getElementById('qText').textContent = q.text;
+
+  const container = document.getElementById('choicesContainer');
+  container.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.choices.forEach((choiceText, idx) => {
+    const div = document.createElement('div');
+    div.className = 'choice';
+    if (userAnswers[currentIndex] === idx) div.classList.add('selected');
+    div.onclick = () => selectChoice(idx);
+    div.innerHTML = `<div class="badge">${letters[idx]}</div><div>${choiceText}</div>`;
+    container.appendChild(div);
+  });
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').textContent = (currentIndex === TOTAL_QUESTIONS - 1) ? 'Submit Exam' : 'Next';
+}
+
+function selectChoice(idx) {
+  userAnswers[currentIndex] = idx;
+  renderQuestion();
+}
+
+function goNext() {
+  if (currentIndex === TOTAL_QUESTIONS - 1) {
+    submitExam();
+  } else {
+    currentIndex++;
+    renderQuestion();
+  }
+}
+
+function goPrev() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+}
+
+function submitExam() {
+  examActive = false;
+  clearInterval(timerInterval);
+  document.getElementById('headerTimer').textContent = '';
+
+  let correctCount = 0;
+  examQuestions.forEach((q, i) => {
+    if (userAnswers[i] === q.correct) correctCount++;
+  });
+  const percent = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+  const passed = percent >= PASS_PERCENT;
+
+  document.getElementById('scoreFraction').textContent = `${correctCount} / ${TOTAL_QUESTIONS}`;
+  document.getElementById('scorePercent').textContent = `${percent}%`;
+  const pill = document.getElementById('statusPill');
+  pill.textContent = passed ? 'PASS' : 'FAIL';
+  pill.className = 'status-pill ' + (passed ? 'pass' : 'fail');
+
+  // Build review
+  const reviewContainer = document.getElementById('reviewContainer');
+  reviewContainer.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  examQuestions.forEach((q, i) => {
+    const userIdx = userAnswers[i];
+    const isCorrect = userIdx === q.correct;
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    const userAnsText = (userIdx === null) ? 'No answer selected' : `${letters[userIdx]}. ${q.choices[userIdx]}`;
+    const correctAnsText = `${letters[q.correct]}. ${q.choices[q.correct]}`;
+    item.innerHTML = `
+      <div class="topic">${q.topic}</div>
+      <div class="rq">Q${i+1}. ${q.text}</div>
+      <div class="ans-line ${isCorrect ? 'correct' : 'incorrect'}">Your answer: ${userAnsText}</div>
+      ${!isCorrect ? `<div class="ans-line correct">Correct answer: ${correctAnsText}</div>` : ''}
+    `;
+    reviewContainer.appendChild(item);
+  });
+
+  document.getElementById('examScreen').classList.add('hidden');
+  document.getElementById('resultsScreen').classList.remove('hidden');
+}
+
+function retakeExam() {
+  document.getElementById('resultsScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
